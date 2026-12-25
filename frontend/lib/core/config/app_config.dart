@@ -16,6 +16,11 @@ class AppConfig {
     'API_BASE_URL',
     defaultValue: 'http://10.0.2.2:5000/api',
   );
+  static const bool isDemoMode = bool.fromEnvironment('DEMO_MODE');
+  static const String demoEmail = 'demo@example.com';
+  static const String demoPassword = 'Demo1234';
+  static const String demoAccessToken = 'offline-demo-access-token';
+  static const String demoRefreshToken = 'offline-demo-refresh-token';
 
   static const int defaultPageSize = 50;
   static const Duration connectTimeout = Duration(seconds: 15);

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/config/app_config.dart';
 import '../../../../core/utils/validators.dart';
 import '../auth_controller.dart';
 
@@ -13,8 +14,12 @@ class LoginScreen extends ConsumerStatefulWidget {
 
 class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _emailCtrl = TextEditingController();
-  final _passwordCtrl = TextEditingController();
+  final _emailCtrl = TextEditingController(
+    text: AppConfig.isDemoMode ? AppConfig.demoEmail : null,
+  );
+  final _passwordCtrl = TextEditingController(
+    text: AppConfig.isDemoMode ? AppConfig.demoPassword : null,
+  );
   bool _obscurePassword = true;
 
   @override
@@ -85,12 +90,37 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Masuk untuk mengakses papan direktori kontak pribadimu.',
+                      AppConfig.isDemoMode
+                          ? 'Jelajahi direktori kontak tanpa koneksi internet.'
+                          : 'Masuk untuk mengakses papan direktori kontak pribadimu.',
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
                     const SizedBox(height: 28),
+                    if (AppConfig.isDemoMode) ...[
+                      Card(
+                        color: theme.colorScheme.secondaryContainer,
+                        child: Padding(
+                          padding: const EdgeInsets.all(14),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Akun demo offline',
+                                style: theme.textTheme.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Text('Email: ${AppConfig.demoEmail}'),
+                              Text('Password: ${AppConfig.demoPassword}'),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+                    ],
                     if (authState.errorMessage != null) ...[
                       Container(
                         padding: const EdgeInsets.all(14),
@@ -171,28 +201,29 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           : const Text('Masuk'),
                     ),
                     const SizedBox(height: 16),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          'Belum punya akun?',
-                          style: TextStyle(
-                            color: theme.colorScheme.onSurfaceVariant,
+                    if (!AppConfig.isDemoMode)
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            'Belum punya akun?',
+                            style: TextStyle(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
                           ),
-                        ),
-                        TextButton(
-                          onPressed: authState.isLoading
-                              ? null
-                              : () {
-                                  ref
-                                      .read(authControllerProvider.notifier)
-                                      .clearError();
-                                  context.go('/register');
-                                },
-                          child: const Text('Daftar Sekarang'),
-                        ),
-                      ],
-                    ),
+                          TextButton(
+                            onPressed: authState.isLoading
+                                ? null
+                                : () {
+                                    ref
+                                        .read(authControllerProvider.notifier)
+                                        .clearError();
+                                    context.go('/register');
+                                  },
+                            child: const Text('Daftar Sekarang'),
+                          ),
+                        ],
+                      ),
                   ],
                 ),
               ),

@@ -35,7 +35,8 @@ class ContactModel {
     this.updatedAt,
   });
 
-  String get resolvedPhotoUrl => AppConfig.resolveMediaUrl(photoUrl);
+  String get resolvedPhotoUrl =>
+      AppConfig.isDemoMode ? photoUrl : AppConfig.resolveMediaUrl(photoUrl);
 
   bool get hasPhoto => resolvedPhotoUrl.isNotEmpty;
 

@@ -1,5 +1,8 @@
+import 'dart:io';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
+import '../../../../core/config/app_config.dart';
 import '../../../../core/utils/avatar_colors.dart';
 
 class ContactAvatar extends StatelessWidget {
@@ -48,6 +51,19 @@ class ContactAvatar extends StatelessWidget {
 
     if (photoUrl.trim().isEmpty) {
       return fallback;
+    }
+
+    if (AppConfig.isDemoMode) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(borderRadius),
+        child: Image.file(
+          File(photoUrl),
+          width: size,
+          height: size,
+          fit: BoxFit.cover,
+          errorBuilder: (_, _, _) => fallback,
+        ),
+      );
     }
 
     return ClipRRect(
