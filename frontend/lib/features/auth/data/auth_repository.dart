@@ -1,19 +1,27 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/config/app_config.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
 import 'auth_models.dart';
 
 class AuthRepository {
   final ApiClient _apiClient;
+  final bool _demoMode;
 
-  AuthRepository(this._apiClient);
+  AuthRepository(this._apiClient, {bool? demoMode})
+      : _demoMode = demoMode ?? AppConfig.isDemoMode;
 
   Future<AuthSessionResult> register({
     required String name,
     required String email,
     required String password,
   }) async {
+    if (_demoMode) {
+      throw const ApiException(
+        message: 'Pendaftaran tidak tersedia di akun demo offline.',
+      );
+    }
     try {
       final response = await _apiClient.dio.post<Map<String, dynamic>>(
         '/auth/register',
@@ -34,6 +42,17 @@ class AuthRepository {
     required String email,
     required String password,
   }) async {
+    if (_demoMode) {
+      if (email.trim().toLowerCase() != AppConfig.demoEmail ||
+          password != AppConfig.demoPassword) {
+        throw const ApiException(message: 'Email atau password demo salah.');
+      }
+      return AuthSessionResult(
+        user: _demoUser,
+        accessToken: AppConfig.demoAccessToken,
+        refreshToken: AppConfig.demoRefreshToken,
+      );
+    }
     try {
       final response = await _apiClient.dio.post<Map<String, dynamic>>(
         '/auth/login',
@@ -50,6 +69,13 @@ class AuthRepository {
   }
 
   Future<AuthSessionResult> refresh({required String refreshToken}) async {
+    if (_demoMode) {
+      return AuthSessionResult(
+        user: _demoUser,
+        accessToken: AppConfig.demoAccessToken,
+        refreshToken: AppConfig.demoRefreshToken,
+      );
+    }
     try {
       final response = await _apiClient.dio.post<Map<String, dynamic>>(
         '/auth/refresh',
@@ -63,6 +89,9 @@ class AuthRepository {
   }
 
   Future<ProfileResult> me() async {
+    if (_demoMode) {
+      return ProfileResult(user: _demoUser, totalContacts: 15);
+    }
     try {
       final response = await _apiClient.dio.get<Map<String, dynamic>>('/auth/me');
       final data = response.data?['data'] as Map<String, dynamic>? ?? {};
@@ -78,6 +107,7 @@ class AuthRepository {
   }
 
   Future<void> logout({String? refreshToken}) async {
+    if (_demoMode) return;
     try {
       await _apiClient.dio.post<Map<String, dynamic>>(
         '/auth/logout',
@@ -90,6 +120,12 @@ class AuthRepository {
       // Logout tetap membersihkan token lokal meskipun jaringan sedang offline.
     }
   }
+
+  static const UserModel _demoUser = UserModel(
+    id: 'offline-demo-user',
+    name: 'Pengguna Demo',
+    email: AppConfig.demoEmail,
+  );
 
   AuthSessionResult _parseSession(Map<String, dynamic>? body) {
     final data = body?['data'] as Map<String, dynamic>?;

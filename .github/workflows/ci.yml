@@ -59,3 +59,8 @@ jobs:
         with:
           name: infinite-contact-directory-debug-apk
           path: frontend/build/app/outputs/flutter-apk/app-debug.apk
+      - run: flutter build apk --debug --dart-define=DEMO_MODE=true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: infinite-contact-directory-offline-demo-apk
+          path: frontend/build/app/outputs/flutter-apk/app-debug.apk

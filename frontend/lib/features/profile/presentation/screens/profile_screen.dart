@@ -142,10 +142,14 @@ class ProfileScreen extends ConsumerWidget {
                 ),
                 ListTile(
                   leading: const Icon(Icons.dns_outlined),
-                  title: const Text('Server API'),
-                  subtitle: const Text(
-                    AppConfig.apiBaseUrl,
-                    style: TextStyle(fontSize: 12),
+                  title: Text(
+                    AppConfig.isDemoMode ? 'Mode Demo Offline' : 'Server API',
+                  ),
+                  subtitle: Text(
+                    AppConfig.isDemoMode
+                        ? 'Kontak contoh dan perubahan hanya tersimpan selama aplikasi aktif.'
+                        : AppConfig.apiBaseUrl,
+                    style: const TextStyle(fontSize: 12),
                   ),
                 ),
               ],

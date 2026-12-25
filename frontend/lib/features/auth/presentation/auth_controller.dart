@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/config/app_config.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/storage/token_storage.dart';
@@ -82,6 +83,19 @@ class AuthController extends Notifier<AuthState> {
     state = const AuthState.initializing();
     try {
       final tokens = await _storage.getTokens();
+      if (AppConfig.isDemoMode) {
+        if (tokens?.accessToken != AppConfig.demoAccessToken) {
+          await _storage.clearTokens();
+          state = const AuthState.unauthenticated();
+          return;
+        }
+        final profile = await _repo.me();
+        state = AuthState.authenticated(
+          user: profile.user,
+          totalContacts: profile.totalContacts,
+        );
+        return;
+      }
       if (tokens == null) {
         state = const AuthState.unauthenticated();
         return;
@@ -175,6 +189,7 @@ class AuthController extends Notifier<AuthState> {
 
   Future<void> refreshProfile() async {
     if (state.status != AuthStatus.authenticated) return;
+    if (AppConfig.isDemoMode) return;
     try {
       final profile = await _repo.me();
       state = state.copyWith(

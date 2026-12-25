@@ -207,6 +207,13 @@ flutter build apk --debug --dart-define=API_BASE_URL=http://10.0.2.2:5000/api
 ```
 Output: `frontend/build/app/outputs/flutter-apk/app-debug.apk`.
 
+### APK Demo Offline
+```bash
+cd frontend
+flutter build apk --debug --dart-define=DEMO_MODE=true
+```
+Masuk menggunakan `demo@example.com` / `Demo1234`. Mode ini menyediakan 15 kontak contoh dan operasi kontak/pencarian lokal tanpa backend atau internet. Kontak dan perubahan demo hanya tersimpan selama aplikasi aktif; data akan kembali ke contoh awal setelah aplikasi dimulai ulang.
+
 ### APK Release
 ```bash
 cd frontend
