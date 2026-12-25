@@ -1,0 +1,42 @@
+# Dependencies
+node_modules/
+backend/node_modules/
+
+# Environment variables (never commit real secrets)
+.env
+backend/.env
+*.env.local
+
+# Uploaded local media (keep folder via .gitkeep)
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# Logs & temp
+*.log
+npm-debug.log*
+coverage/
+backend/coverage/
+
+# Flutter / Dart
+frontend/.dart_tool/
+frontend/.flutter-plugins
+frontend/.flutter-plugins-dependencies
+frontend/.packages
+frontend/.pub-cache/
+frontend/.pub/
+frontend/build/
+frontend/android/.gradle/
+frontend/android/local.properties
+frontend/android/key.properties
+frontend/android/app/debug/
+frontend/android/app/profile/
+frontend/android/app/release/
+*.jks
+*.keystore
+
+# IDE / OS
+.vscode/
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
